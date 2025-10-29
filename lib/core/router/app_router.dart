@@ -39,12 +39,14 @@ final GoRouter appRouter = GoRouter(
       ),
       routes: [
         GoRoute(
-          path: '/task_view',
+          path: '/task_view/:item_id',
           name: RouteNames.taskView,
+          
           pageBuilder: (context, state) {
+            final id=state.pathParameters['item_id'];
             return customBuildTransitionPage(
               duration: const Duration(milliseconds: 250),
-              child: const TaskViewScreen(),
+              child: TaskViewScreen(itemId: id??'',),
               state: state,
               type: TransitionType.scale,
             );

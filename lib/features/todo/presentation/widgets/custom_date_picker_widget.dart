@@ -5,26 +5,48 @@ import 'package:todo_scholar/core/mesurment/reponsive_size.dart';
 import 'package:todo_scholar/core/theme/app_color/app_color_extention.dart';
 import 'package:todo_scholar/core/theme/text/app_text.dart';
 import 'package:todo_scholar/core/utils/ui_utils.dart';
-import 'package:todo_scholar/features/todo/domain/entities/todo_entity_model.dart';
+
 
 class CustomDatePickerWidget extends StatelessWidget {
   const CustomDatePickerWidget({
     super.key,
     required this.selectedDate,
-    required this.data,
 
-    this.startDate = true,
+    required this.strtDate,
+    this.isStartDate = true,
+    required this.ondataChanged,
   });
+  final DateTime strtDate;
 
   final DateTime selectedDate;
-  final TodoEntity data;
 
-  final bool startDate;
+  final void Function(DateTime) ondataChanged;
+  final bool isStartDate;
 
   @override
   Widget build(BuildContext context) {
+   DateTime safeInitialDateTime() {
+  final now = DateTime.now();
+  if (isStartDate) {
+    final adjusted = selectedDate.isBefore(now) ? now : selectedDate;
+    return adjusted;
+  } else {
+    // Ensure end >= start
+    final adjusted = selectedDate.isBefore(strtDate) ? strtDate : selectedDate;
+    return adjusted.add(const Duration(seconds: 1)); // ✅ add small buffer
+  }
+}
+
+DateTime safeMinimumDate() {
+  if (isStartDate) {
+    return DateTime.now().subtract(const Duration(seconds: 1)); // ✅ slightly before
+  } else {
+    return strtDate.subtract(const Duration(seconds: 1)); // ✅ slightly before
+  }
+}
+
     return CustomButtonWidget(
-      height: 70.rh(context),
+      height: 90.rh(context),
       padding: 15.rh(context),
       onTap: () {
         Uiutils.showCupertinoDatePicker(
@@ -32,12 +54,9 @@ class CustomDatePickerWidget extends StatelessWidget {
           Expanded(
             child: CupertinoDatePicker(
               mode: CupertinoDatePickerMode.date,
-              initialDateTime: selectedDate,
-              maximumDate: DateTime(2100),
-              minimumDate: startDate
-                  ? DateTime(DateTime.now().year)
-                  : DateTime(2004), //change to the the stardate year
-              onDateTimeChanged: (DateTime newDate) {},
+              initialDateTime: safeInitialDateTime(),
+              minimumDate: safeMinimumDate(),
+              onDateTimeChanged: ondataChanged,
             ),
           ),
         );
@@ -53,14 +72,14 @@ class CustomDatePickerWidget extends StatelessWidget {
             children: [
               Uiutils.getTextWidget(
                 context,
-                startDate ? 'Start Date' : 'End Date',
+                isStartDate ? 'Start Date' : 'End Date',
                 textStyle: TextStyleType.veryExtraSmall,
                 fw: FontWeight.w400,
               ),
 
               Uiutils.getTextWidget(
                 context,
-                Uiutils.formatIsoToDisplay(DateTime.now().toString()),
+                Uiutils.formatIsoToDisplay(selectedDate.toString()),
 
                 // startDate
                 //     ? Uiutils.formatIsoToDisplay(data.startDate.toString())
@@ -71,7 +90,7 @@ class CustomDatePickerWidget extends StatelessWidget {
               ),
             ],
           ),
-          Spacer(),
+          const Spacer(),
           Uiutils.getassetImage(
             ImageConstants.arrowdown,
             height: 24.rh(context),

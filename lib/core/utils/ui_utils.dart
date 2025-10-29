@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
+import 'package:todo_scholar/core/mesurment/reponsive_size.dart';
+import 'package:todo_scholar/core/theme/app_color/app_color_extention.dart';
 import 'package:todo_scholar/core/theme/text/app_text.dart';
 
 class Uiutils {
@@ -96,7 +98,11 @@ class Uiutils {
   }
 
   //! converter data
-
+static String formatDateTimeToTime(DateTime dateTime) {
+    // Format: Hour (h), Minute (mm), AM/PM (a) - for 12-hour clock.
+    final formatted = DateFormat('h:mm a').format(dateTime);
+    return formatted;
+  }
   //*. 2022-05-01T00:00:00.000. => 01.marr ,2023
   static String formatIsoToDisplay(String isoString) {
     final date = DateTime.parse(isoString);
@@ -123,6 +129,28 @@ class Uiutils {
     return TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
   }
   //use .format(context);
+
+  //
+  static void showSnackBar(
+    BuildContext context,
+    String message, {
+    Color backgroundColor = Colors.green,
+    int durationSeconds = 2,
+  }) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        padding: EdgeInsets.all(10.rf(context)),
+        content: Uiutils.getTextWidget(
+          color: context.whiteColor,
+          context,
+          message,
+          textStyle: TextStyleType.extraSmallFaded,
+        ),
+        backgroundColor: backgroundColor,
+        duration: Duration(seconds: durationSeconds),
+      ),
+    );
+  }
 
   static void showCupertinoDatePicker(BuildContext context, Widget child) {
     showCupertinoModalPopup(

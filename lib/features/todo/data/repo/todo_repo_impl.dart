@@ -1,9 +1,10 @@
+import 'dart:developer';
+
 import 'package:todo_scholar/features/todo/data/data_source/local_data_source.dart';
 import 'package:todo_scholar/features/todo/data/data_source/todo_superbase_datasource.dart';
 import 'package:todo_scholar/features/todo/data/model/todo_model_impl.dart';
 import 'package:todo_scholar/features/todo/domain/entities/todo_entity_model.dart';
 import 'package:todo_scholar/features/todo/domain/repo/todo_repo.dart';
-
 
 class TodoRepositoryImpl implements TodoRepository {
   final TodoRemoteDataSource remote;
@@ -16,12 +17,14 @@ class TodoRepositoryImpl implements TodoRepository {
     try {
       final remoteTodos = await remote.getTodos();
       // ✅ sync local db
-      await local.clearAll();
       for (final todo in remoteTodos) {
+        await local.clearAll();
+
         await local.insertTodo(todo);
       }
       return remoteTodos;
-    } catch (_) {
+    } catch (e) {
+      log('---- $e');
       // 🔁 Fallback to offline data
       return await local.getTodos();
     }
@@ -74,5 +77,11 @@ class TodoRepositoryImpl implements TodoRepository {
     try {
       await remote.deleteTodo(id);
     } catch (_) {}
+  }
+
+  @override
+  Future<TodoEntity?> getSingleTodo(String id) async {
+    final todo = await local.getSingleTodo(id);
+    return todo;
   }
 }

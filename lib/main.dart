@@ -15,7 +15,7 @@ void main() async {
     url: AppConfig.supabaseUrl,
     anonKey: AppConfig.supabaseKey,
   );
-  runApp(const AppProviders(child: TodoApp()));
+  runApp(const TodoApp());
 }
 
 class TodoApp extends StatelessWidget {
@@ -23,14 +23,16 @@ class TodoApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      routerConfig: appRouter,
-      title: 'To-do App',
-      debugShowCheckedModeBanner: false,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context)
-          ..copyWith(textScaler: const TextScaler.linear(1.0)),
-        child: child!,
+    return AppProviders(
+      child: MaterialApp.router(
+        routerConfig: appRouter,
+        title: 'To-do App',
+        debugShowCheckedModeBanner: false,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+            ..copyWith(textScaler: const TextScaler.linear(1.0)),
+          child: child!,
+        ),
       ),
     );
   }

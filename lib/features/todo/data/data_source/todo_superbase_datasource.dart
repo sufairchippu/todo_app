@@ -14,18 +14,28 @@ class TodoRemoteDataSourceImpl implements TodoRemoteDataSource {
 
   @override
   Future<List<TodoModel>> getTodos() async {
-    final response = await client.from('todos').select().order('created_at', ascending: false);
-    return (response as List).map((e) => TodoModel.fromMap(e)).toList();
+    final response = await client
+        .from('todos')
+        .select()
+        .order('created_at', ascending: false);
+    return (response as List).map((e) => TodoModel.fromSuperBase(e)).toList();
   }
 
   @override
   Future<void> addTodo(TodoModel todo) async {
-    await client.from('todos').insert(todo.toMap());
+    final response = await client
+        .from('todos')
+        .insert(todo.toSuperBase())
+        .select();
+
+    if (response.isEmpty) {
+      throw Exception('Failed to insert todo');
+    }
   }
 
   @override
   Future<void> updateTodo(TodoModel todo) async {
-    await client.from('todos').update(todo.toMap()).eq('id', todo.id);
+    await client.from('todos').update(todo.toSuperBase()).eq('id', todo.id);
   }
 
   @override

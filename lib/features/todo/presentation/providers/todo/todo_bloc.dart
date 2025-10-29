@@ -3,7 +3,6 @@ import 'package:equatable/equatable.dart';
 import 'package:todo_scholar/features/todo/domain/entities/todo_entity_model.dart';
 import 'package:todo_scholar/features/todo/domain/repo/todo_repo.dart';
 
-
 part 'todo_event.dart';
 part 'todo_state.dart';
 
@@ -15,10 +14,21 @@ class TodoBloc extends Bloc<TodoEvent, TodoState> {
     on<AddTodoEvent>(_onAddTodo);
     on<UpdateTodoEvent>(_onUpdateTodo);
     on<DeleteTodoEvent>(_onDeleteTodo);
+    // on<GetSingleTodEvent>(_onGetSingleTodo);
   }
+  // _onGetSingleTodo(GetSingleTodEvent event, Emitter<TodoState> emit) async {
+  //   emit(TodoLoading());
+  //   try {
+  //     final todo = await repository.getSingleTodo(event.id);
+  //     emit(SingleLoaded(todo!));
+  //   } catch (e) {
+  //     emit(TodoError('Failed to load todos: $e'));
+  //   }
+  // }
 
   Future<void> _onLoadTodos(LoadTodos event, Emitter<TodoState> emit) async {
-    emit(TodoLoading());
+     if (state is! TodoLoaded) emit(TodoLoading());
+
     try {
       final todos = await repository.getTodos();
       emit(TodoLoaded(todos));
@@ -32,12 +42,18 @@ class TodoBloc extends Bloc<TodoEvent, TodoState> {
     add(LoadTodos());
   }
 
-  Future<void> _onUpdateTodo(UpdateTodoEvent event, Emitter<TodoState> emit) async {
+  Future<void> _onUpdateTodo(
+    UpdateTodoEvent event,
+    Emitter<TodoState> emit,
+  ) async {
     await repository.updateTodo(event.todo);
     add(LoadTodos());
   }
 
-  Future<void> _onDeleteTodo(DeleteTodoEvent event, Emitter<TodoState> emit) async {
+  Future<void> _onDeleteTodo(
+    DeleteTodoEvent event,
+    Emitter<TodoState> emit,
+  ) async {
     await repository.deleteTodo(event.id);
     add(LoadTodos());
   }

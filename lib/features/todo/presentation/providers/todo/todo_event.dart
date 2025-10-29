@@ -1,7 +1,5 @@
 part of 'todo_bloc.dart';
 
-
-
 abstract class TodoEvent extends Equatable {
   @override
   List<Object?> get props => [];
@@ -29,3 +27,4 @@ class DeleteTodoEvent extends TodoEvent {
   @override
   List<Object?> get props => [id];
 }
+
